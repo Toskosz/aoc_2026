@@ -18,16 +18,43 @@ func get_distance_traveled(current_position rune, destination rune) int {
 	return myMap[current_position][destination]
 }
 
+func get_next_position(current_position rune, counter map[rune]int) (rune, int) {
+	best_distance := 0
+	var best_rune rune
+	for r, count := range counter {
+		candidate_distance := get_distance_traveled(current_position, r)
+		if count > 0 && candidate_distance > best_distance {
+			best_distance = candidate_distance
+			best_rune = r
+		}
+	}
+	return best_rune, best_distance
+}
+
 func main() {
 	var input string
 	current_position := 'r'
 	distance_traveled := 0
 	fmt.Scan(&input)
+	counter := map[rune]int{'r': 0, 'o': 0, 'y': 0, 'g': 0, 'b': 0, 'v': 0}
 
 	for _, r := range input {
-		fmt.Printf("%c ", current_position)
-		distance_traveled += get_distance_traveled(current_position, r)
-		current_position = r
+		counter[r]++
 	}
+
+	for len(counter) > 0 {
+		fmt.Println(counter['r'], counter['o'], counter['y'], counter['g'], counter['b'], counter['v'])
+		distance_traveled += counter[current_position] * 6
+		delete(counter, current_position)
+		next_step, distance := get_next_position(current_position, counter)
+		if distance == 0 {
+			break
+		}
+
+		counter[next_step]--
+		distance_traveled += distance
+		current_position = next_step
+	}
+
 	fmt.Println(distance_traveled)
 }
